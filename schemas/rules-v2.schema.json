@@ -1,0 +1,182 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SAM-02 defensive rule catalog",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 2
+    },
+    "rules": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^SAM-[A-Z]+-[0-9]{3}$",
+            "maxLength": 24
+          },
+          "selector": {
+            "enum": [
+              "network_allowed",
+              "network_blocked",
+              "network_sysmon",
+              "dns",
+              "offline_network",
+              "offline_health",
+              "monitor_changes",
+              "monitor_health",
+              "defender_detection_reported",
+              "defender_action_reported",
+              "sensitive_object",
+              "offline_sensitive_object",
+              "sensitive_process",
+              "raw_disk",
+              "remote_thread",
+              "tampering",
+              "driver",
+              "script_host",
+              "powershell_metadata",
+              "artifact_execution",
+              "persistence",
+              "startup_file",
+              "unexpected_artifact",
+              "cache_or_log",
+              "file_burst"
+            ]
+          },
+          "category": {
+            "enum": [
+              "network",
+              "access",
+              "execution",
+              "persistence",
+              "file",
+              "health"
+            ]
+          },
+          "severity": {
+            "enum": [
+              "INFO",
+              "LOW",
+              "MEDIUM",
+              "HIGH",
+              "CRITICAL"
+            ]
+          },
+          "confidence": {
+            "enum": [
+              "LOW",
+              "MEDIUM",
+              "HIGH"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240,
+            "pattern": "^[^\\u0000-\\u001f]+$"
+          },
+          "action": {
+            "enum": [
+              "alert",
+              "termination_review"
+            ]
+          },
+          "dedupSeconds": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 300
+          },
+          "perMinute": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 120
+          }
+        },
+        "required": [
+          "id",
+          "selector",
+          "category",
+          "severity",
+          "confidence",
+          "reason",
+          "action",
+          "dedupSeconds",
+          "perMinute"
+        ],
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "action": {
+                  "const": "termination_review"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "selector": {
+                  "enum": [
+                    "remote_thread",
+                    "tampering"
+                  ]
+                },
+                "severity": {
+                  "enum": [
+                    "HIGH",
+                    "CRITICAL"
+                  ]
+                },
+                "confidence": {
+                  "const": "HIGH"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "selector": {
+                  "enum": [
+                    "offline_health",
+                    "monitor_health",
+                    "defender_detection_reported",
+                    "offline_sensitive_object"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "severity": {
+                  "const": "CRITICAL"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "selector": { "const": "defender_action_reported" }
+              }
+            },
+            "then": {
+              "properties": {
+                "severity": { "enum": ["INFO", "MEDIUM"] }
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "rules"
+  ],
+  "additionalProperties": false
+}

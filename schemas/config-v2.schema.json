@@ -1,0 +1,215 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SAM-02 configuration",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 2
+    },
+    "mode": {
+      "enum": [
+        "Global",
+        "Hybrid",
+        "OfflineCritical",
+        "Targeted"
+      ]
+    },
+    "outputPath": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1024
+    },
+    "pollMilliseconds": {
+      "type": "integer",
+      "minimum": 250,
+      "maximum": 60000
+    },
+    "healthSeconds": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 3600
+    },
+    "batchSize": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1024
+    },
+    "maxSessionBytes": {
+      "type": "integer",
+      "minimum": 32768,
+      "maximum": 1099511627776
+    },
+    "maxFileBytes": {
+      "type": "integer",
+      "minimum": 1024,
+      "maximum": 1073741824
+    },
+    "reserveDiskBytes": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1099511627776
+    },
+    "writeCsv": {
+      "type": "boolean"
+    },
+    "sources": {
+      "$ref": "#/$defs/sources"
+    },
+    "offlineCriticalSources": {
+      "$ref": "#/$defs/sources"
+    },
+    "targets": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "required": [
+          "type",
+          "tag",
+          "value"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "enum": [
+              "Path",
+              "PID",
+              "SHA256",
+              "Directory"
+            ]
+          },
+          "tag": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,32}$"
+          },
+          "value": {
+            "type": [
+              "string",
+              "integer"
+            ]
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "PID"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "value": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 4294967295
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "SHA256"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "value": {
+                  "type": "string",
+                  "pattern": "^[0-9a-fA-F]{64}$"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "Path"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "value": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z]:[\\\\/]",
+                  "maxLength": 1024
+                }
+              }
+            }
+          },
+          {
+            "if": { "properties": { "type": { "const": "Directory" } } },
+            "then": {
+              "properties": {
+                "value": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z]:[\\\\/](?![\\\\/])(?!.*[\\\\/]{2})(?!.*[ .](?:[\\\\/]|$))[^:*?\"<>|~\\u0000-\\u001f]+$",
+                  "maxLength": 1024
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "mode",
+    "outputPath",
+    "pollMilliseconds",
+    "healthSeconds",
+    "batchSize",
+    "maxSessionBytes",
+    "maxFileBytes",
+    "reserveDiskBytes",
+    "writeCsv",
+    "sources",
+    "offlineCriticalSources",
+    "targets"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 7,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "Sysmon",
+          "Security",
+          "System",
+          "Defender",
+          "DNS",
+          "PowerShell",
+          "PowerShellCore"
+        ]
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "mode": {
+            "enum": ["Hybrid", "Targeted"]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "targets": {
+            "minItems": 1
+          }
+        }
+      }
+    }
+  ]
+}

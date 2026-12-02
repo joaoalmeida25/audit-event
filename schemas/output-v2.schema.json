@@ -1,0 +1,1025 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SAM-02 records and session summary",
+  "anyOf": [
+    {
+      "$ref": "#/$defs/event"
+    },
+    {
+      "$ref": "#/$defs/fileActivity"
+    },
+    {
+      "$ref": "#/$defs/alert"
+    },
+    {
+      "$ref": "#/$defs/containment"
+    },
+    {
+      "$ref": "#/$defs/health"
+    },
+    {
+      "$ref": "#/$defs/summary"
+    }
+  ],
+  "$defs": {
+    "targetSelection": {
+      "type": "object",
+      "properties": {
+        "filterStatus": { "enum": ["SELECTIVE", "UNCERTAIN"] },
+        "tailReady": { "type": "boolean" },
+        "globalEvents": { "type": "integer", "minimum": 0 },
+        "retainedEvents": { "type": "integer", "minimum": 0 },
+        "droppedEvents": { "type": "integer", "minimum": 0 },
+        "unwrittenEvents": { "type": "integer", "minimum": 0 },
+        "globalFiles": { "type": "integer", "minimum": 0 },
+        "retainedFiles": { "type": "integer", "minimum": 0 },
+        "droppedFiles": { "type": "integer", "minimum": 0 },
+        "unwrittenFiles": { "type": "integer", "minimum": 0 },
+        "uncertainRetained": { "type": "integer", "minimum": 0 },
+        "retainedAlerts": { "type": "integer", "minimum": 0 }
+      },
+      "required": ["filterStatus", "tailReady", "globalEvents", "retainedEvents", "droppedEvents", "unwrittenEvents",
+        "globalFiles", "retainedFiles", "droppedFiles", "unwrittenFiles", "uncertainRetained", "retainedAlerts"],
+      "additionalProperties": false
+    },
+    "event": {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "const": 2
+        },
+        "sessionId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "utc": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "source": {
+          "type": "string"
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "recordId": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "synthetic": {
+          "type": "boolean"
+        },
+        "operation": {
+          "type": "string"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 64
+        },
+        "retentionBasis": { "enum": ["target", "uncertain", "global_rule"] },
+        "scope": { "enum": ["target", "descendant", "global", "unknown"] },
+        "networkEvidence": { "enum": ["traffic_authorized", "traffic_blocked", "connection_observed", "dns_reported"] },
+        "attribution": {
+          "type": "object",
+          "properties": {
+            "confidence": {
+              "enum": [
+                "UNKNOWN",
+                "LOW",
+                "MEDIUM",
+                "HIGH"
+              ]
+            },
+            "basis": {
+              "type": "string"
+            },
+            "ancestry": {
+              "type": "array",
+              "maxItems": 8,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "processGuid": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "pid": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "image": {
+                    "type": "string"
+                  },
+                  "startUtc": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                },
+                "required": [
+                  "processGuid",
+                  "pid",
+                  "image",
+                  "startUtc"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 64
+            },
+            "directTags": { "type": "array", "items": { "type": "string" }, "maxItems": 64 },
+            "descendantTags": { "type": "array", "items": { "type": "string" }, "maxItems": 64 },
+            "startUtc": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            },
+            "relation": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "confidence": {
+                      "const": "MEDIUM"
+                    },
+                    "basis": {
+                      "const": "same_reported_path_and_order"
+                    },
+                    "path": {
+                      "type": "string"
+                    },
+                    "fileSource": {
+                      "type": "string"
+                    },
+                    "fileRecordId": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "fileGeneration": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "confidence",
+                    "basis",
+                    "path",
+                    "fileSource",
+                    "fileRecordId",
+                    "fileGeneration"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "outOfOrder": {
+              "type": "boolean"
+            },
+            "lineageUncertain": { "type": "boolean" },
+            "pidLifetimeUncertain": { "type": "boolean" },
+            "continuity": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "confidence",
+            "basis",
+            "ancestry",
+            "tags",
+            "startUtc",
+            "relation",
+            "outOfOrder",
+            "continuity"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "sessionId",
+        "utc",
+        "source",
+        "generation",
+        "recordId",
+        "synthetic",
+        "operation",
+        "tags",
+        "attribution"
+      ],
+      "additionalProperties": true
+    },
+    "fileActivity": {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "const": 2
+        },
+        "sessionId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "utc": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "source": {
+          "type": "string"
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "recordId": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "synthetic": {
+          "type": "boolean"
+        },
+        "actorImage": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "actorName": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pid": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "processGuid": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uuid"
+        },
+        "ancestry": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "properties": {
+              "processGuid": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "pid": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "image": {
+                "type": "string"
+              },
+              "startUtc": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "processGuid",
+              "pid",
+              "image",
+              "startUtc"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "attributionConfidence": {
+          "enum": [
+            "UNKNOWN",
+            "LOW",
+            "MEDIUM",
+            "HIGH"
+          ]
+        },
+        "attributionBasis": {
+          "type": "string"
+        },
+        "targetTags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 64
+        },
+        "outOfOrder": {
+          "type": "boolean"
+        },
+        "correlationContinuity": {
+          "type": "boolean"
+        },
+        "relation": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "confidence": {
+                  "const": "MEDIUM"
+                },
+                "basis": {
+                  "const": "same_reported_path_and_order"
+                },
+                "path": {
+                  "type": "string"
+                },
+                "fileSource": {
+                  "type": "string"
+                },
+                "fileRecordId": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "fileGeneration": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "confidence",
+                "basis",
+                "path",
+                "fileSource",
+                "fileRecordId",
+                "fileGeneration"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "operation": {
+          "type": "string"
+        },
+        "originPath": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reportedPath": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "destinationPath": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "result": {
+          "type": "string"
+        },
+        "classification": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "accessMask": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "disposition": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "outcome": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "hashRole": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "sessionId",
+        "utc",
+        "source",
+        "generation",
+        "recordId",
+        "synthetic",
+        "actorImage",
+        "actorName",
+        "pid",
+        "processGuid",
+        "ancestry",
+        "attributionConfidence",
+        "attributionBasis",
+        "targetTags",
+        "outOfOrder",
+        "correlationContinuity",
+        "relation",
+        "operation",
+        "originPath",
+        "reportedPath",
+        "destinationPath",
+        "result",
+        "classification",
+        "reason",
+        "accessMask",
+        "disposition",
+        "outcome",
+        "sha256",
+        "hashRole"
+      ],
+      "additionalProperties": false
+    },
+    "alert": {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "const": 2
+        },
+        "sessionId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "utc": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "synthetic": {
+          "type": "boolean"
+        },
+        "ruleId": {
+          "type": "string"
+        },
+        "category": {
+          "type": "string"
+        },
+        "severity": {
+          "enum": [
+            "INFO",
+            "LOW",
+            "MEDIUM",
+            "HIGH",
+            "CRITICAL"
+          ]
+        },
+        "confidence": {
+          "enum": [
+            "UNKNOWN",
+            "LOW",
+            "MEDIUM",
+            "HIGH"
+          ]
+        },
+        "attributionConfidence": {
+          "enum": [
+            "UNKNOWN",
+            "LOW",
+            "MEDIUM",
+            "HIGH"
+          ]
+        },
+        "targetTags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 64
+        },
+        "action": {
+          "enum": [
+            "alert",
+            "termination_review"
+          ]
+        },
+        "reason": {
+          "type": "string"
+        },
+        "evidence": {
+          "type": "object"
+        },
+        "isolationWarning": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "sessionId",
+        "utc",
+        "synthetic",
+        "ruleId",
+        "category",
+        "severity",
+        "confidence",
+        "attributionConfidence",
+        "targetTags",
+        "action",
+        "reason",
+        "evidence",
+        "isolationWarning"
+      ],
+      "additionalProperties": false
+    },
+    "containment": {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "const": 2
+        },
+        "sessionId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "utc": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "ruleId": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "operation": {
+          "type": "string"
+        },
+        "recordId": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "mode": {
+          "enum": [
+            "ALERTA",
+            "SIMULADA",
+            "ARMADA"
+          ]
+        },
+        "pid": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "processGuid": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "image": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "startUtc": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "decision": {
+          "enum": [
+            "manual_review",
+            "simulated",
+            "verify_and_terminate"
+          ]
+        },
+        "reason": {
+          "type": "string"
+        },
+        "result": {
+          "enum": [
+            "planned",
+            "terminated",
+            "identity_mismatch",
+            "protected",
+            "unavailable",
+            "termination_failed",
+            "exit_unconfirmed",
+            "adapter_failure"
+          ]
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "sessionId",
+        "utc",
+        "ruleId",
+        "source",
+        "operation",
+        "recordId",
+        "generation",
+        "mode",
+        "pid",
+        "processGuid",
+        "image",
+        "startUtc",
+        "decision",
+        "reason",
+        "result"
+      ],
+      "additionalProperties": false
+    },
+    "health": {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "const": 2
+        },
+        "sessionId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "utc": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "synthetic": {
+          "type": "boolean"
+        },
+        "kind": {
+          "enum": [
+            "health",
+            "operational_alert"
+          ]
+        },
+        "physicalIsolationDeclared": {
+          "type": "boolean"
+        },
+        "targetSelection": { "$ref": "#/$defs/targetSelection" },
+        "hostHealth": {
+          "type": "object"
+        },
+        "sources": {
+          "type": "array"
+        },
+        "blockers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 64
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "sessionId",
+        "utc",
+        "synthetic",
+        "kind",
+        "physicalIsolationDeclared",
+        "hostHealth",
+        "sources",
+        "blockers"
+      ],
+      "additionalProperties": false
+    },
+    "summary": {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "const": 2
+        },
+        "sessionId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "startedUtc": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "endedUtc": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "synthetic": {
+          "type": "boolean"
+        },
+        "coverage": {
+          "enum": ["PARTIAL", "COMPROMISED"]
+        },
+        "mode": {
+          "enum": [
+            "Global",
+            "Hybrid",
+            "OfflineCritical",
+            "Targeted"
+          ]
+        },
+        "physicalIsolationDeclared": {
+          "type": "boolean"
+        },
+        "physicalIsolationVerifiedBySoftware": {
+          "const": false
+        },
+        "initialPosition": {
+          "enum": [
+            "TAIL",
+            "OFFLINE_CSV"
+          ]
+        },
+        "procmon": {
+          "type": "string"
+        },
+        "autoruns": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "exitCode": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "totalEvents": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "compromisedSources": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+        "targetSelection": { "$ref": "#/$defs/targetSelection" },
+        "logBytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sources": {
+          "type": "array"
+        },
+        "hostHealth": {
+          "type": "object"
+        },
+        "blockers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 64
+        },
+        "isolationWarning": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fileActivity": {
+          "type": "object",
+          "properties": {
+            "observed": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "unattributed": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "targeted": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "linkedExecutions": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "byOperation": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "byClassification": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "byResult": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "byProcess": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "byFolder": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "filterTag": {
+              "type": "string"
+            },
+            "filterMatches": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "observed",
+            "unattributed",
+            "targeted",
+            "linkedExecutions",
+            "byOperation",
+            "byClassification",
+            "byResult",
+            "byProcess",
+            "byFolder",
+            "filterTag",
+            "filterMatches"
+          ],
+          "additionalProperties": false
+        },
+        "detection": {
+          "type": "object",
+          "properties": {
+            "matched": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "attemptedEmissions": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "throttled": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "byRule": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          "required": [
+            "matched",
+            "attemptedEmissions",
+            "throttled",
+            "byRule"
+          ],
+          "additionalProperties": false
+        },
+        "containment": {
+          "type": "object",
+          "properties": {
+            "state": {
+              "enum": [
+                "ALERTA",
+                "SIMULADA",
+                "ARMADA"
+              ]
+            },
+            "planned": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "attempted": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "succeeded": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "failed": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "blocked": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "state",
+            "planned",
+            "attempted",
+            "succeeded",
+            "failed",
+            "blocked"
+          ],
+          "additionalProperties": false
+        },
+        "correlation": {
+          "type": "object",
+          "properties": {
+            "duplicates": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "outOfOrder": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "interleaved": { "type": "integer", "minimum": 0 },
+            "evictions": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "continuity": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "duplicates",
+            "outOfOrder",
+            "evictions",
+            "continuity"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "sessionId",
+        "startedUtc",
+        "endedUtc",
+        "synthetic",
+        "coverage",
+        "mode",
+        "physicalIsolationDeclared",
+        "physicalIsolationVerifiedBySoftware",
+        "initialPosition",
+        "procmon",
+        "autoruns",
+        "reason",
+        "exitCode",
+        "totalEvents",
+        "logBytes",
+        "sources",
+        "hostHealth",
+        "blockers",
+        "isolationWarning",
+        "fileActivity",
+        "detection",
+        "containment",
+        "correlation"
+      ],
+      "allOf": [
+        {
+          "if": { "properties": { "mode": { "const": "Targeted" } } },
+          "then": { "required": ["targetSelection"] }
+        }
+      ],
+      "additionalProperties": false
+    }
+  }
+}
