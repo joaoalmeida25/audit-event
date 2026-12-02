@@ -1,0 +1,13 @@
+<Event xmlns="http://schemas.microsoft.com/win/2004/08/events/event">
+  <System>
+    <Provider Name="Microsoft-Windows-PowerShell"/>
+    <EventID>4104</EventID>
+    <TimeCreated SystemTime="2025-01-01T01:02:03.1234567Z"/>
+    <EventRecordID>1</EventRecordID>
+    <Channel>Microsoft-Windows-PowerShell/Operational</Channel>
+  </System>
+  <EventData>
+    <Data Name="ScriptBlockText">SENTINELA_PRIVADA</Data>
+    <Data Name="Path">SENTINELA_PRIVADA</Data>
+  </EventData>
+</Event>

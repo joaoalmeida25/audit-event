@@ -1,0 +1,17 @@
+<Event xmlns="http://schemas.microsoft.com/win/2004/08/events/event">
+  <System>
+    <Provider Name="Microsoft-Windows-Security-Auditing"/>
+    <EventID>4688</EventID>
+    <TimeCreated SystemTime="2025-01-01T01:02:03.123456700Z"/>
+    <EventRecordID>1</EventRecordID>
+    <Channel>Security</Channel>
+  </System>
+  <EventData>
+    <Data Name="NewProcessId">0x2a</Data>
+    <Data Name="ProcessId">0X10</Data>
+    <Data Name="NewProcessName">C:\Synthetic\sample.exe</Data>
+    <Data Name="CommandLine">SENTINELA_PRIVADA</Data>
+    <Data Name="SubjectUserName">SENTINELA_PRIVADA</Data>
+  </EventData>
+  <RenderingInfo Culture="pt-BR"><Message>Processo criado. SENTINELA_PRIVADA.</Message></RenderingInfo>
+</Event>

@@ -1,0 +1,20 @@
+<Event xmlns="http://schemas.microsoft.com/win/2004/08/events/event">
+  <System>
+    <Provider Name="Microsoft-Windows-Sysmon"/>
+    <EventID>1</EventID>
+    <TimeCreated SystemTime="2025-01-01T01:02:03.1234567Z"/>
+    <EventRecordID>1</EventRecordID>
+    <Channel>Microsoft-Windows-Sysmon/Operational</Channel>
+    <Computer>HOST-SINTETICO</Computer>
+  </System>
+  <EventData>
+    <Data Name="ProcessId">42</Data>
+    <Data Name="ParentProcessId">10</Data>
+    <Data Name="ProcessGuid">{11111111-2222-3333-4444-555555555555}</Data>
+    <Data Name="ParentProcessGuid">{55555555-4444-3333-2222-111111111111}</Data>
+    <Data Name="Image">C:\Synthetic\sample.exe</Data>
+    <Data Name="Hashes">SHA256=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa</Data>
+    <Data Name="CommandLine">SENTINELA_PRIVADA --argumento</Data>
+    <Data Name="User">SENTINELA_PRIVADA</Data>
+  </EventData>
+</Event>

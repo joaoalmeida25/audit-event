@@ -1,0 +1,17 @@
+<Event xmlns="http://schemas.microsoft.com/win/2004/08/events/event">
+  <System>
+    <Provider Name="Microsoft-Windows-Sysmon"/>
+    <EventID>11</EventID>
+    <TimeCreated SystemTime="2025-01-01T01:02:04.0000000Z"/>
+    <EventRecordID>2</EventRecordID>
+    <Channel>Microsoft-Windows-Sysmon/Operational</Channel>
+  </System>
+  <EventData>
+    <Data Name="ProcessId">42</Data>
+    <Data Name="ProcessGuid">{11111111-2222-3333-4444-555555555555}</Data>
+    <Data Name="Image">C:\Synthetic\sample.exe</Data>
+    <Data Name="TargetFilename">C:\Synthetic\Temp\artifact.dll</Data>
+    <Data Name="Contents">SENTINELA_ADS</Data>
+    <Data Name="Hash">SHA256=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb</Data>
+  </EventData>
+</Event>
