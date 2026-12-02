@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="180" viewBox="0 0 640 180" role="img" aria-labelledby="title desc">
+  <title id="title">Audit Event</title>
+  <desc id="desc">Security observability. A teal shield with an event waveform.</desc>
+  <rect width="640" height="180" rx="20" fill="#0B1320"/>
+  <path d="M26 43 78 23 130 43v45c0 34-23 58-52 72-29-14-52-38-52-72z" fill="#102634" stroke="#40DED2" stroke-width="4"/>
+  <path d="M42 89h20l10-28 15 49 11-21h16" fill="none" stroke="#40DED2" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <g font-family="Segoe UI, Arial, sans-serif">
+    <text x="154" y="96" font-size="57" font-weight="700" letter-spacing="-2" fill="#F1F5F9">Audit <tspan fill="#40DED2">Event</tspan></text>
+    <text x="157" y="125" font-size="15" letter-spacing="3" fill="#94A3B8">SECURITY OBSERVABILITY</text>
+  </g>
+</svg>
